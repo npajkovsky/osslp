@@ -85,11 +85,11 @@ fn split_name_and_email(input: &str) -> (Option<String>, Option<String>) {
 }
 
 /// MCP tools over the OpenSSL personnel/CLA API.
-pub struct OmcTools {
+pub struct OsslpTools {
     client: QueryClient,
 }
 
-impl OmcTools {
+impl OsslpTools {
     pub fn new(client: QueryClient) -> Self {
         Self { client }
     }
@@ -99,9 +99,9 @@ const INSTRUCTIONS: &str = r#"Query the OpenSSL project personnel and CLA databa
 (https://api.openssl.org).
 
 Identity matching: ids are plain values matched exactly - full name
-("Matt Caswell"), nick ("matt"), GitHub login ("mattcaswell"), GHE id,
+("Nikola Pajkovsky"), nick ("Nikola"), GitHub login ("npajkovsky"), GHE id,
 or an email address. The "type:value" prefixes of the legacy Perl API
-(e.g. "github:mattcaswell") are NOT understood by this deployment; pass
+(e.g. "github:npajkovsky") are NOT understood by this deployment; pass
 the bare value.
 
 Typical questions:
@@ -115,7 +115,7 @@ Typical questions:
 - Group names include: commit, commit-alumni, otc, osf, corporation,
   foundation, bots."#;
 
-impl OmcTools {
+impl OsslpTools {
     /// Full record of a person: their identities, membership (group ->
     /// join date) and tags. Ids are matched exactly against name, nick,
     /// GitHub login, GHE id or email (plain values only).
@@ -311,7 +311,7 @@ macro_rules! define_tools {
             }
         )*
 
-        impl OmcTools {
+        impl OsslpTools {
             fn tool_definitions() -> Vec<Tool> {
                 vec![$({
                     let schema = schemars::SchemaGenerator::default()
@@ -400,7 +400,7 @@ define_tools! {
     } => "Complete roster of a group: active AND past members, with each\nperson's full membership history (including end dates), identities,\nemails and CLA emails.";
 }
 
-impl ServerHandler for OmcTools {
+impl ServerHandler for OsslpTools {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new(
@@ -433,8 +433,8 @@ impl ServerHandler for OmcTools {
 }
 
 /// Builds an rmcp handler with all osslp tools registered.
-pub fn mcp_server(client: QueryClient) -> OmcTools {
-    OmcTools::new(client)
+pub fn mcp_server(client: QueryClient) -> OsslpTools {
+    OsslpTools::new(client)
 }
 
 /// Runs the MCP server on stdin/stdout (JSON-RPC over stdio).

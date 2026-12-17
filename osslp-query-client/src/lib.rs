@@ -28,13 +28,13 @@
 //!   pre-validates the identity locally and fails without a network round
 //!   trip; the Django deployment would instead report "no CLA" (204) for
 //!   malformed ids.
-//! - A `:name` may be given as `type:value` (e.g. `fullname:Ray Bradbury`);
+//! - A `:name` may be given as `type:value` (e.g. `fullname:Nikola Pajkovsky`);
 //!   see [`PersonRef`]. The psgi backend parses such names and matches
 //!   typed ids; the Django deployment matches plain values only (name,
 //!   nick, github, ghe, email, identity string) and returns 204 for typed
 //!   strings, so prefer plain lookups there.
 //! - Path segments are percent-encoded; the server percent-decodes them
-//!   again, so values such as `Selma Lagerlöf` survive the round trip.
+//!   again, so values such as `Jöhn Döe` survive the round trip.
 //! - Membership dates and tag values are application-specific JSON scalars
 //!   or arrays ([`serde_json::Value`]); [`Person::member_dates`] stringifies
 //!   them for convenience.
@@ -139,7 +139,7 @@ pub enum Error {
 ///
 /// Ids are either plain strings (usually email addresses or short names) or
 /// typed ids serialized as single-entry JSON objects, e.g.
-/// `{"fullname":"Ray Bradbury"}` or `{"github":"levitte"}`.
+/// `{"fullname":"Nikola Pajkovsky"}` or `{"github":"npajkovsky"}`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Id {
