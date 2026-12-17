@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "osslp-query-client",
+    "osslp-mcp-server",
+]
+resolver = "2"

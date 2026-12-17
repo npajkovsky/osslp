@@ -1,0 +1,35 @@
+# Rust build artifacts
+target/
+**/*.rs.bk
+*.pdb
+*.profraw
+*.profdata
+
+# Test / coverage output
+/coverage/
+lcov.info
+*.lcov
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.#*
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+._*
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+/tmp/

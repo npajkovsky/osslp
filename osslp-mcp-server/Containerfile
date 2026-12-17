@@ -1,0 +1,17 @@
+# Build context must be the repository root:
+#   docker build -f osslp-mcp-server/Containerfile .
+FROM docker.io/library/rust:1-alpine AS build
+RUN apk add --no-cache musl-dev
+WORKDIR /build
+COPY Cargo.toml Cargo.lock ./
+COPY osslp-query-client/ osslp-query-client/
+COPY osslp-mcp-server/ osslp-mcp-server/
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/build/target \
+    cargo build --locked --release --bin osslp-mcp-server && cp target/release/osslp-mcp-server /build/osslp-mcp-server-bin
+
+FROM scratch
+COPY --from=build /build/osslp-mcp-server-bin /osslp-mcp-server
+EXPOSE 8080
+ENTRYPOINT ["/osslp-mcp-server"]
+CMD ["--http", "0.0.0.0:8080"]
