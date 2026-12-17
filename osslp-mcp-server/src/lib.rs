@@ -6,16 +6,26 @@
 //! and streamable HTTP ([`serve_http`]).
 
 use std::fmt;
+use std::sync::Arc;
 
 use osslp_query_client::QueryClient;
+use poem::endpoint::TowerCompatExt;
+use poem::listener::TcpAcceptor;
+use poem::middleware::Cors;
+use poem::{EndpointExt, Route, Server};
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ErrorCode,
     Implementation, ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig,
     Tool,
 };
-use rmcp::service::RequestContext;
+use rmcp::service::{QuitReason, RequestContext, ServerInitializeError};
+use rmcp::transport::streamable_http_server::{
+    session::local::LocalSessionManager, StreamableHttpServerConfig, StreamableHttpService,
+};
 use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt};
 use serde_json::{json, Value};
+#[cfg(unix)]
+use tokio::signal::unix::{signal, SignalKind};
 
 /// Tool execution error. Rendered as MCP tool-result content with
 /// `is_error: true`; only unexpected API/transport failures and invalid
@@ -429,8 +439,6 @@ pub fn mcp_server(client: QueryClient) -> OmcTools {
 
 /// Runs the MCP server on stdin/stdout (JSON-RPC over stdio).
 pub async fn serve_stdio(client: QueryClient) -> std::io::Result<()> {
-    use rmcp::service::{QuitReason, ServerInitializeError};
-
     let service = match mcp_server(client).serve(rmcp::transport::stdio()).await {
         Ok(service) => service,
         // EOF before initialization is a normal stdio client disconnect.
@@ -443,18 +451,7 @@ pub async fn serve_stdio(client: QueryClient) -> std::io::Result<()> {
     }
 }
 
-fn http_app(
-    client: QueryClient,
-    config: rmcp::transport::streamable_http_server::StreamableHttpServerConfig,
-) -> impl poem::Endpoint {
-    use poem::endpoint::TowerCompatExt;
-    use poem::middleware::Cors;
-    use poem::{EndpointExt, Route};
-    use rmcp::transport::streamable_http_server::{
-        session::local::LocalSessionManager, StreamableHttpService,
-    };
-    use std::sync::Arc;
-
+fn http_app(client: QueryClient, config: StreamableHttpServerConfig) -> impl poem::Endpoint {
     let service = StreamableHttpService::new(
         move || Ok(mcp_server(client.clone())),
         Arc::new(LocalSessionManager::default()),
@@ -467,10 +464,6 @@ fn http_app(
 
 /// Runs the MCP server as a native rmcp streamable HTTP endpoint at `/`.
 pub async fn serve_http(client: QueryClient, addr: impl Into<String>) -> std::io::Result<()> {
-    use poem::listener::TcpAcceptor;
-    use poem::Server;
-    use rmcp::transport::streamable_http_server::StreamableHttpServerConfig;
-
     let listener = tokio::net::TcpListener::bind(addr.into()).await?;
     let acceptor = TcpAcceptor::from_tokio(listener)?;
     // Preserve the existing externally reachable --http/container behavior.
@@ -493,7 +486,6 @@ pub async fn serve_http(client: QueryClient, addr: impl Into<String>) -> std::io
 async fn shutdown_signal() {
     #[cfg(unix)]
     {
-        use tokio::signal::unix::{signal, SignalKind};
         if let Ok(mut terminate) = signal(SignalKind::terminate()) {
             tokio::select! {
                 _ = tokio::signal::ctrl_c() => {},
