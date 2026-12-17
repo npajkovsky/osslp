@@ -72,6 +72,19 @@ Id matching in the deployed API is exact against plain values: full name, nick,
 GitHub login, GHE id, or email address. Use `cla_status` for a one-call check of
 a person's groups and CLA status.
 
+### Client configuration examples
+
+Ready-to-copy MCP client configurations for Pi, Codex, and Claude Code live in
+[`agent/mcp/`](agent/mcp/):
+
+- `pi/` — Pi `mcp.json` examples for stdio and Streamable HTTP
+- `codex/` — Codex `config.toml` examples for stdio and Streamable HTTP
+- `claude/` — Claude Code `.mcp.json` examples for stdio and Streamable HTTP
+
+Replace `/path/to/osslp` with the absolute path to this checkout before using
+them. See [`agent/mcp/README.md`](agent/mcp/README.md) for destination
+paths and details.
+
 ## Query client
 
 Add `osslp-query-client` as a path or git dependency, then create a client:

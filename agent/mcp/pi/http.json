@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "osslp": {
+      "url": "http://127.0.0.1:8000/",
+      "description": "Query OpenSSL personnel, groups, membership and CLA status"
+    }
+  }
+}

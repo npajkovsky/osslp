@@ -1,0 +1,6 @@
+[mcp_servers.osslp]
+command = "/path/to/osslp/target/release/osslp-mcp-server"
+args = ["--stdio"]
+
+[mcp_servers.osslp.env]
+OSSLP_API_BASE_URL = "https://api.openssl.org"

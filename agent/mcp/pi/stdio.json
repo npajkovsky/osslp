@@ -1,0 +1,13 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "osslp": {
+      "command": "/path/to/osslp/target/release/osslp-mcp-server",
+      "args": ["--stdio"],
+      "env": {
+        "OSSLP_API_BASE_URL": "https://api.openssl.org"
+      },
+      "description": "Query OpenSSL personnel, groups, membership and CLA status"
+    }
+  }
+}
