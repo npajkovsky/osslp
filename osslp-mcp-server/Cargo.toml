@@ -5,6 +5,13 @@ edition.workspace = true
 description = "MCP server exposing the OpenSSL CLA/personnel query API (api.openssl.org) as tools"
 license.workspace = true
 publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 osslp-query-client.workspace = true

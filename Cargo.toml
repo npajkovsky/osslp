@@ -10,6 +10,13 @@ version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
+authors = ["Nikola Pajkovsky <nikolap@openssl.org>"]
+repository = "https://github.com/npajkovsky/osslp"
+homepage = "https://github.com/npajkovsky/osslp"
+readme = "README.md"
+keywords = ["openssl", "cla", "mcp", "query-client", "api-client"]
+categories = ["command-line-utilities", "web-programming"]
+rust-version = "1.89"
 
 [workspace.dependencies]
 osslp-query-client = { path = "osslp-query-client" }
