@@ -1,6 +1,8 @@
 //! Exercise the same root HTTP application used by `serve_http` over TCP.
 
 use super::*;
+use poem::listener::TcpAcceptor;
+use poem::Server;
 use rmcp::transport::streamable_http_server::StreamableHttpServerConfig;
 use std::time::Duration;
 use tokio::sync::oneshot;
@@ -24,17 +26,22 @@ impl HttpServer {
     async fn start(upstream: &MockServer) -> Self {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/", listener.local_addr().unwrap());
+        let acceptor = TcpAcceptor::from_tokio(listener).unwrap();
         let config = StreamableHttpServerConfig::default().disable_allowed_hosts();
         let cancellation = config.cancellation_token.clone();
         let app = http_app(QueryClient::new(upstream.uri()).unwrap(), config);
         let (stop, stopped) = oneshot::channel();
         let task = tokio::spawn(async move {
             let _guard = cancellation.clone().drop_guard();
-            axum::serve(listener, app)
-                .with_graceful_shutdown(async move {
-                    let _ = stopped.await;
-                    cancellation.cancel();
-                })
+            Server::new_with_acceptor(acceptor)
+                .run_with_graceful_shutdown(
+                    app,
+                    async move {
+                        let _ = stopped.await;
+                        cancellation.cancel();
+                    },
+                    None,
+                )
                 .await
                 .unwrap();
         });

@@ -446,43 +446,47 @@ pub async fn serve_stdio(client: QueryClient) -> std::io::Result<()> {
 fn http_app(
     client: QueryClient,
     config: rmcp::transport::streamable_http_server::StreamableHttpServerConfig,
-) -> axum::Router {
+) -> impl poem::Endpoint {
+    use poem::endpoint::TowerCompatExt;
+    use poem::middleware::Cors;
+    use poem::{EndpointExt, Route};
     use rmcp::transport::streamable_http_server::{
         session::local::LocalSessionManager, StreamableHttpService,
     };
-    use std::{sync::Arc, time::Duration};
-    use tower_http::cors::{AllowHeaders, AllowOrigin, Any, CorsLayer};
+    use std::sync::Arc;
 
     let service = StreamableHttpService::new(
         move || Ok(mcp_server(client.clone())),
         Arc::new(LocalSessionManager::default()),
         config,
     );
-    axum::Router::new().route_service("/", service).layer(
-        CorsLayer::new()
-            .allow_origin(AllowOrigin::mirror_request())
-            .allow_headers(AllowHeaders::mirror_request())
-            .allow_methods(Any)
-            .expose_headers([axum::http::HeaderName::from_static("mcp-session-id")])
-            .max_age(Duration::from_secs(86400)),
-    )
+    Route::new()
+        .at("/", service.compat())
+        .with(Cors::new().expose_header("mcp-session-id").max_age(86400))
 }
 
 /// Runs the MCP server as a native rmcp streamable HTTP endpoint at `/`.
 pub async fn serve_http(client: QueryClient, addr: impl Into<String>) -> std::io::Result<()> {
+    use poem::listener::TcpAcceptor;
+    use poem::Server;
     use rmcp::transport::streamable_http_server::StreamableHttpServerConfig;
 
     let listener = tokio::net::TcpListener::bind(addr.into()).await?;
+    let acceptor = TcpAcceptor::from_tokio(listener)?;
     // Preserve the existing externally reachable --http/container behavior.
     // Deployments should enforce their host/origin policy at the reverse proxy.
     let config = StreamableHttpServerConfig::default().disable_allowed_hosts();
     let cancellation = config.cancellation_token.clone();
     let _cancel_on_drop = cancellation.clone().drop_guard();
-    axum::serve(listener, http_app(client, config))
-        .with_graceful_shutdown(async move {
-            shutdown_signal().await;
-            cancellation.cancel();
-        })
+    Server::new_with_acceptor(acceptor)
+        .run_with_graceful_shutdown(
+            http_app(client, config),
+            async move {
+                shutdown_signal().await;
+                cancellation.cancel();
+            },
+            None,
+        )
         .await
 }
 

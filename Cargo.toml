@@ -20,8 +20,8 @@ rust-version = "1.89"
 
 [workspace.dependencies]
 osslp-query-client = { path = "osslp-query-client" }
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 percent-encoding = "2"
+poem = { version = "3.1", default-features = false, features = ["server", "tower-compat"] }
 reqwest = { version = "0.12", default-features = false }
 rmcp = { version = "3.6", default-features = false, features = ["server", "transport-io", "transport-streamable-http-server"] }
 schemars = "1"
@@ -29,7 +29,6 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 tokio = "1"
-tower-http = { version = "0.6", features = ["cors"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"
 wiremock = "0.6"
